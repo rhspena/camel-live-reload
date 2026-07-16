@@ -1,0 +1,26 @@
+<routes xmlns="https://camel.apache.org/schema/spring">
+    <route id="business-rule-01-route">
+        <from uri="timer:laboratorio?period=5000"/>
+        
+        <setBody>
+            <groovy>
+                <![CDATA[
+                int cantidad = 3
+                double precioUnitario = 150.00
+                double porcentajeDescuento = 0.10
+                double factorImpuesto = 0.10
+
+                double subtotal = cantidad * precioUnitario
+                double descuento = subtotal * porcentajeDescuento
+                double impuesto = (subtotal - descuento) * factorImpuesto
+                double totalFinal = subtotal - descuento + impuesto
+
+                // Usamos comillas simples para manejar el caracter $ de forma literal
+                return 'BR01 -> Subtotal: $' + subtotal + ' | Descuento: $' + descuento + ' | IVA: $' + impuesto + ' | TOTAL: $' + totalFinal
+                ]]>
+            </groovy>
+        </setBody>
+
+        <to uri="log:{{reload.env.name}}-logger?showBody=true"/>
+    </route>
+</routes>

@@ -1,0 +1,15 @@
+<routes xmlns="https://camel.apache.org/schema/spring">
+    <route id="business-rule-02-route">
+        <from uri="timer:laboratorio?period=5000"/>
+        
+        <setBody>
+            <groovy>
+                <![CDATA[
+                return 'BR02 -> Otra ruta nueva'
+                ]]>
+            </groovy>
+        </setBody>
+
+        <to uri="log:{{reload.env.name}}-logger?showBody=true"/>
+    </route>
+</routes>
