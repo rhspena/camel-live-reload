@@ -5,7 +5,7 @@
         <setBody>
             <groovy>
                 <![CDATA[
-                return 'BR02 -> Otra ruta nueva'
+                return 'BR02 -> Otra ruta otro con LO'
                 ]]>
             </groovy>
         </setBody>

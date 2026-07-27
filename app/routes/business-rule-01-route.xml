@@ -2,6 +2,18 @@
     <route id="business-rule-01-route">
         <from uri="timer:laboratorio?period=5000"/>
         
+        <!-- Utilice rutas para hacerlo mas modular -->
+        <to uri="direct:rule-50"/>
+
+        <to uri="direct:rule-99"/>
+
+        <to uri="direct:rule-01"/>
+
+    </route>
+
+    <route id="rule-01-route">
+        <from uri="direct:rule-01"/>
+        
         <setBody>
             <groovy>
                 <![CDATA[
@@ -9,13 +21,13 @@
                 double precioUnitario = 150.00
                 double porcentajeDescuento = 0.10
                 double factorImpuesto = 0.10
+                
 
                 double subtotal = cantidad * precioUnitario
                 double descuento = subtotal * porcentajeDescuento
                 double impuesto = (subtotal - descuento) * factorImpuesto
                 double totalFinal = subtotal - descuento + impuesto
 
-                // Usamos comillas simples para manejar el caracter $ de forma literal
                 return 'BR01 -> Subtotal: $' + subtotal + ' | Descuento: $' + descuento + ' | IVA: $' + impuesto + ' | TOTAL: $' + totalFinal
                 ]]>
             </groovy>
@@ -23,4 +35,72 @@
 
         <to uri="log:{{reload.env.name}}-logger?showBody=true"/>
     </route>
+
+    <route id="rule-50-route">
+        <from uri="direct:rule-50"/>
+        
+        <setHeader name="userId">
+            <groovy>
+                <![CDATA[
+                int randomId = new Random().nextInt(10) + 1
+                return randomId.toString()
+                ]]>
+            </groovy>
+        </setHeader>
+
+        <toD uri="https://jsonplaceholder.typicode.com/users/${header.userId}?httpMethod=GET"/>
+
+        <convertBodyTo type="java.lang.String"/>
+
+        <setBody>
+            <groovy>
+                <![CDATA[
+                import groovy.json.JsonSlurper
+
+                def json = new JsonSlurper().parseText(body)
+
+                return 'BR01 -> Usuario ID [' + request.headers.userId + '] username: ' + json.username
+                ]]>
+            </groovy>
+        </setBody>
+
+        <to uri="log:{{reload.env.name}}-logger?showBody=true"/>
+    </route>
+
+    <route id="rule-99-route">
+        <from uri="direct:rule-99"/>
+
+        <setHeader name="productId">
+            <groovy>
+                <![CDATA[
+                int randomId = new Random().nextInt(10) + 1
+                return randomId
+                ]]>
+            </groovy>
+        </setHeader>
+
+        <to uri="sql:SELECT id, name, price, stock FROM product WHERE id = :#productId"/>
+
+        <setBody>
+            <groovy>
+                <![CDATA[
+                // resultado SQL como List<Map<String, Object>>
+                List rows = body
+
+                if (rows != null && !rows.isEmpty()) {
+                    def product = rows.get(0) // primera fila
+                    String name = product.get('name')
+                    String price = product.get('price')
+                    
+                    return 'BR99 [SQL Server] -> Producto encontrado: ' + name + ' (' + price + ')'
+                } else {
+                    return 'BR99 [SQL Server] -> No se encontró produt con ID: ' + request.headers.productId
+                }
+                ]]>
+            </groovy>
+        </setBody>
+
+        <to uri="log:{{reload.env.name}}-logger?showBody=true"/>
+    </route>
+
 </routes>
