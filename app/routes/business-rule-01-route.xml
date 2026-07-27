@@ -17,12 +17,15 @@
         <setBody>
             <groovy>
                 <![CDATA[
-                int cantidad = 3
-                double precioUnitario = 150.00
+                int cantidad = 1
+                
+                // LEEMOS LA PROPIEDAD DEL EXCHANGE Y LA CONVERTIMOS A DOUBLE
+                def precioProp = exchange.getProperty('precioGuardado')
+                double precioUnitario = precioProp.toDouble()
+                
                 double porcentajeDescuento = 0.10
                 double factorImpuesto = 0.10
                 
-
                 double subtotal = cantidad * precioUnitario
                 double descuento = subtotal * porcentajeDescuento
                 double impuesto = (subtotal - descuento) * factorImpuesto
@@ -90,10 +93,15 @@
                 if (rows != null && !rows.isEmpty()) {
                     def product = rows.get(0) // primera fila
                     String name = product.get('name')
-                    String price = product.get('price')
+                    String price = product.get('price').toString()
+                    
+                    // GUARDAMOS EL PRECIO EN UNA PROPIEDAD DEL EXCHANGE
+                    exchange.setProperty('precioGuardado', price)
                     
                     return 'BR99 [SQL Server] -> Producto encontrado: ' + name + ' (' + price + ')'
                 } else {
+                    // PRECIO POR DEFECTO
+                    exchange.setProperty('precioGuardado', '0.0')
                     return 'BR99 [SQL Server] -> No se encontró produt con ID: ' + request.headers.productId
                 }
                 ]]>
