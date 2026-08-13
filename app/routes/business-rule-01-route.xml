@@ -1,19 +1,19 @@
 <routes xmlns="https://camel.apache.org/schema/spring">
     <route id="business-rule-01-route">
-        <from uri="timer:laboratorio?period=5000"/>
-        
+        <from uri="timer:laboratorio?period=5000" />
+
         <!-- Utilice rutas para hacerlo mas modular -->
-        <to uri="direct:rule-50"/>
+        <to uri="direct:rule-50" />
 
-        <to uri="direct:rule-99"/>
+        <to uri="direct:rule-99" />
 
-        <to uri="direct:rule-01"/>
+        <to uri="direct:rule-01" />
 
     </route>
 
     <route id="rule-01-route">
-        <from uri="direct:rule-01"/>
-        
+        <from uri="direct:rule-01" />
+
         <setBody>
             <groovy>
                 <![CDATA[
@@ -36,12 +36,12 @@
             </groovy>
         </setBody>
 
-        <to uri="log:{{reload.env.name}}-logger?showBody=true"/>
+        <to uri="log:{{reload.env.name}}-logger?showBody=true" />
     </route>
 
     <route id="rule-50-route">
-        <from uri="direct:rule-50"/>
-        
+        <from uri="direct:rule-50" />
+
         <setHeader name="userId">
             <groovy>
                 <![CDATA[
@@ -51,9 +51,9 @@
             </groovy>
         </setHeader>
 
-        <toD uri="https://jsonplaceholder.typicode.com/users/${header.userId}?httpMethod=GET"/>
+        <toD uri="https://jsonplaceholder.typicode.com/users/${header.userId}?httpMethod=GET" />
 
-        <convertBodyTo type="java.lang.String"/>
+        <convertBodyTo type="java.lang.String" />
 
         <setBody>
             <groovy>
@@ -62,16 +62,16 @@
 
                 def json = new JsonSlurper().parseText(body)
 
-                return 'BR01 -> Usuario ID [' + request.headers.userId + '] username: ' + json.username
+                return 'BR01 -> Cliente ID [' + request.headers.userId + '] username: ' + json.username
                 ]]>
             </groovy>
         </setBody>
 
-        <to uri="log:{{reload.env.name}}-logger?showBody=true"/>
+        <to uri="log:{{reload.env.name}}-logger?showBody=true" />
     </route>
 
     <route id="rule-99-route">
-        <from uri="direct:rule-99"/>
+        <from uri="direct:rule-99" />
 
         <setHeader name="productId">
             <groovy>
@@ -82,7 +82,7 @@
             </groovy>
         </setHeader>
 
-        <to uri="sql:SELECT id, name, price, stock FROM product WHERE id = :#productId"/>
+        <to uri="sql:SELECT id, name, price, stock FROM product WHERE id = :#productId" />
 
         <setBody>
             <groovy>
@@ -108,7 +108,7 @@
             </groovy>
         </setBody>
 
-        <to uri="log:{{reload.env.name}}-logger?showBody=true"/>
+        <to uri="log:{{reload.env.name}}-logger?showBody=true" />
     </route>
 
 </routes>

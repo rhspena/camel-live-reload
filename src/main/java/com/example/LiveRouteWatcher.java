@@ -33,10 +33,6 @@ public class LiveRouteWatcher {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     void onStart(@Observes StartupEvent ev) {
-
-        // LOG.info("Cargando ruta inicial desde el archivo XML...");
-        // reloadRoutes();
-
         executor.submit(this::watchForChanges);
     }
 
@@ -80,13 +76,22 @@ public class LiveRouteWatcher {
 
             String routeId = fileName.replace(".xml", "");
 
+            byte[] xmlBytes = Files.readAllBytes(fullPath);
+
+            try {
+                RouteValidator.validate(xmlBytes, fileName, camelContext);
+            } catch (IllegalArgumentException valEx) {
+                throw new Exception("{\"error\": \"Recarga cancelada. El archivo " + routeId
+                        + ".xml no pasó la validación: "
+                        + valEx.getMessage().replace("\"", "'") + "\"}");
+            }
+
             if (camelContext.getRoute(routeId) != null) {
                 camelContext.getRouteController().stopRoute(routeId);
                 camelContext.removeRoute(routeId);
                 LOG.info("Ruta previa eliminada de memoria: " + routeId);
             }
 
-            byte[] xmlBytes = Files.readAllBytes(fullPath);
             Resource resource = ResourceHelper.fromBytes(fileName, xmlBytes);
             PluginHelper.getRoutesLoader(camelContext).loadRoutes(resource);
 
